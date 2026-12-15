@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scanner Billetterie NDL</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f3f5f8;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 500px;
+      margin: 25px auto;
+      background: white;
+      padding: 22px;
+      border-radius: 15px;
+      box-shadow: 0 2px 12px #00000018;
+    }
+    h1 { color: #17365d; }
+    #reader { width: 100%; margin: 20px auto; }
+    p { color: #555; line-height: 1.5; }
+    button {
+      background: #17365d;
+      color: white;
+      border: 0;
+      padding: 13px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    #message { font-weight: bold; margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Billetterie NDL</h1>
+    <p>Scanner les tickets QR des résidents</p>
+    <div id="reader"></div>
+    <p id="message">Autorise l'accès à la caméra pour commencer.</p>
+  </div>
+
+  <script>
+    const URL_APPS_SCRIPT = "A_REMPLACER_PAR_URL_APPS_SCRIPT";
+
+    const scanner = new Html5Qrcode("reader");
+
+    function ticketDetecte(code) {
+      document.getElementById("message").textContent =
+        "QR code détecté. Vérification du ticket...";
+
+      scanner.stop().then(() => {
+        window.location.href =
+          URL_APPS_SCRIPT + "?code=" + encodeURIComponent(code);
+      }).catch(() => {
+        window.location.href =
+          URL_APPS_SCRIPT + "?code=" + encodeURIComponent(code);
+      });
+    }
+
+    Html5Qrcode.getCameras().then(cameras => {
+      if (cameras && cameras.length) {
+        scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 250, height: 250 } },
+          ticketDetecte
+        ).catch(() => {
+          document.getElementById("message").textContent =
+            "Impossible d'ouvrir la caméra. Vérifie les autorisations.";
+        });
+      } else {
+        document.getElementById("message").textContent =
+          "Aucune caméra détectée.";
+      }
+    }).catch(() => {
+      document.getElementById("message").textContent =
+        "Accès à la caméra refusé ou indisponible.";
+    });
+  </script>
+</body>
+</html>
